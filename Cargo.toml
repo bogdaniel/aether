@@ -1,0 +1,103 @@
+[package]
+name = "aether"
+version = "0.1.0"
+edition = "2021"
+authors = ["Aether Contributors <team@aether.ai>"]
+description = "High-performance state orchestration engine for AI agent swarms"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/your-org/aether"
+keywords = ["ai", "orchestration", "state-machine", "agents", "swarm"]
+categories = ["asynchronous", "concurrency", "data-structures"]
+rust-version = "1.75"
+readme = "README.md"
+
+[lib]
+name = "aether"
+path = "src/lib.rs"
+
+[[bin]]
+name = "aether"
+path = "src/main.rs"
+
+# ── Feature Flags ─────────────────────────────────────────────────────────────
+#
+#  default    → core + OTLP trace export (tonic/gRPC)
+#  embedding  → local ONNX-based dense vector embeddings via ORT
+#  vector-store → LanceDB columnar vector store for semantic search
+#  full       → all of the above
+#
+[features]
+default = ["otlp"]
+otlp = [
+    "dep:tracing-opentelemetry",
+    "dep:opentelemetry",
+    "dep:opentelemetry_sdk",
+    "dep:opentelemetry-otlp",
+    "dep:opentelemetry-semantic-conventions",
+]
+embedding = ["dep:ort"]
+vector-store = ["dep:lancedb", "dep:arrow-array", "dep:arrow-schema"]
+full = ["otlp", "embedding", "vector-store"]
+
+# ── Core Dependencies ─────────────────────────────────────────────────────────
+[dependencies]
+
+# Async runtime — multi-threaded work-stealing scheduler
+tokio = { version = "1", features = ["full"] }
+futures = "0.3"
+
+# CLI — derive-based argument parsing
+clap = { version = "4", features = ["derive", "env"] }
+
+# Error handling — thiserror for typed domain errors, anyhow for boundaries
+thiserror = "1"
+anyhow = "1"
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Cryptography — SHA-256 for content-addressed storage
+sha2 = "0.10"
+hex = "0.4"
+
+# Identity & time
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+
+# Structured, async-aware tracing
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# Async trait support
+async-trait = "0.1"
+
+# ── Optional: OTLP Observability (feature = "otlp") ──────────────────────────
+tracing-opentelemetry        = { version = "0.24", optional = true }
+opentelemetry                = { version = "0.23", features = ["trace"], optional = true }
+opentelemetry_sdk            = { version = "0.23", features = ["rt-tokio", "trace"], optional = true }
+opentelemetry-otlp           = { version = "0.16", features = ["tonic"], optional = true }
+opentelemetry-semantic-conventions = { version = "0.15", optional = true }
+
+# ── Optional: Local Embeddings via ONNX Runtime (feature = "embedding") ──────
+# download-binaries fetches the ORT native library automatically via build.rs.
+# For production, point ORT_LIB_LOCATION to a pre-installed ORT distribution.
+ort = { version = "2.0.0-rc.12", features = ["download-binaries"], optional = true }
+
+# ── Optional: LanceDB Vector Store (feature = "vector-store") ────────────────
+# Verify arrow-array/arrow-schema minor versions match what lancedb requires.
+lancedb    = { version = "0.8",  optional = true }
+arrow-array  = { version = "52", optional = true }
+arrow-schema = { version = "52", optional = true }
+
+# ── Dev / Test Dependencies ───────────────────────────────────────────────────
+[dev-dependencies]
+criterion  = { version = "0.5", features = ["html_reports"] }
+tempfile   = "3"
+tokio-test = "0.4"
+# stateright: exhaustive model checker for verifying state-machine invariants
+stateright = "0.30"
+
+[[bench]]
+name    = "cell_benchmarks"
+harness = false

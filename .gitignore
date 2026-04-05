@@ -1,0 +1,30 @@
+# ── Rust / Cargo ─────────────────────────────────────────────────────────────
+/target/
+Cargo.lock          # omit from library crates; keep for binaries — adjust as needed
+
+# ── Aether data directory ─────────────────────────────────────────────────────
+# Exclude local development cell stores from version control.
+.aether/
+
+# ── ONNX model files (large binaries — store in LFS or object storage) ────────
+models/
+*.onnx
+*.ort
+
+# ── IDE & editor artefacts ────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# ── Criterion benchmark output ────────────────────────────────────────────────
+/target/criterion/
+
+# ── Coverage artefacts ────────────────────────────────────────────────────────
+lcov.info
+coverage/
+
+# ── Environment secrets ───────────────────────────────────────────────────────
+.env
+.env.local
